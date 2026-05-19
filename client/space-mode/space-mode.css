@@ -1,4 +1,4 @@
-/* ===== Space Mode – Scene & Focus System ===== */
+/* ===== Space Mode – macOS Dock Style ===== */
 
 /* ---- Container ---- */
 #space-mode-app {
@@ -30,7 +30,7 @@
 .space-mode-windows {
   position: fixed;
   inset: 0;
-  bottom: 56px;
+  bottom: 72px;
   z-index: 60;
   pointer-events: none;
 }
@@ -39,34 +39,27 @@
   pointer-events: auto;
 }
 
-/* ---- Bottom Panel ---- */
+/* ---- macOS Dock ---- */
 .bottom-panel {
   position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 56px;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
   z-index: 10001;
-  background: var(--space-panel-bg, #1a1a1e);
-  border-top: 1px solid var(--space-panel-border, #2a2a30);
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 0 12px;
+  justify-content: center;
+  padding: 6px 8px;
+  background: rgba(26, 26, 30, 0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-radius: 20px;
+  box-shadow:
+    0 4px 24px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
   user-select: none;
-  box-shadow: 0 -2px 16px rgba(0, 0, 0, 0.3);
-}
-
-.bottom-panel-left {
-  display: flex;
-  align-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.06);
   gap: 2px;
-}
-
-.bottom-panel-right {
-  display: flex;
-  align-items: center;
-  gap: 6px;
 }
 
 .bottom-panel-sections {
@@ -75,104 +68,76 @@
   gap: 2px;
 }
 
-/* ---- Dock Button (Live State Reflection) ---- */
+/* ---- Dock Toggle Button ---- */
 .bottom-panel-btn {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 14px;
+  justify-content: center;
+  padding: 0;
   border: none;
-  border-radius: 8px;
+  border-radius: 12px;
   background: transparent;
-  color: var(--space-text-secondary, #8e9297);
   cursor: pointer;
-  font-size: 14px;
+  transition: background 0.15s ease;
   font-family: inherit;
-  transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
-  white-space: nowrap;
+  min-width: 0;
 }
 
 .bottom-panel-btn:hover {
-  background: var(--space-hover-bg, #2a2a30);
-  color: var(--space-text-primary, #dcddde);
+  background: rgba(255, 255, 255, 0.06);
 }
 
-/* Window is open (not minimized) */
-.bottom-panel-btn.has-window {
-  background: var(--space-hover-bg, #2a2a30);
-  color: var(--space-text-primary, #dcddde);
-}
-
-/* Window is the active (focused) window */
-.bottom-panel-btn.has-window.active-window {
-  background: var(--space-active-bg, #40444b);
-  color: #fff;
-  box-shadow: inset 0 0 0 1px var(--space-window-active-border, #5865f2);
-}
-
-/* Window is minimized */
-.bottom-panel-btn.has-window.minimized-window {
-  opacity: 0.5;
-  color: var(--space-text-secondary, #8e9297);
-}
-
-.bottom-panel-btn.has-window.minimized-window:hover {
-  opacity: 0.8;
-}
-
-/* Active state dot indicator */
-.bottom-panel-btn-indicator {
-  position: absolute;
-  bottom: 2px;
-  right: 2px;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: transparent;
-  transition: background 0.2s ease, box-shadow 0.2s ease;
-}
-
-.bottom-panel-btn.active-window .bottom-panel-btn-indicator {
-  background: #5865f2;
-  box-shadow: 0 0 6px rgba(88, 101, 242, 0.6);
+.bottom-panel-btn-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 14px 6px;
+  gap: 2px;
+  position: relative;
 }
 
 .bottom-panel-btn-icon {
-  font-size: 18px;
+  font-size: 20px;
   line-height: 1;
+  transition: transform 0.15s ease;
 }
 
-/* ---- Minimized Windows on Panel ---- */
-.bottom-panel-mini-windows {
-  display: flex;
-  align-items: center;
-  gap: 4px;
+.bottom-panel-btn:hover .bottom-panel-btn-icon {
+  transform: scale(1.1);
 }
 
-.bottom-panel-mini {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border: 1px solid var(--space-panel-border, #2a2a30);
-  border-radius: 6px;
-  background: var(--space-hover-bg, #23232a);
-  color: var(--space-text-secondary, #8e9297);
-  cursor: pointer;
-  font-size: 12px;
-  font-family: inherit;
-  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+.bottom-panel-btn-label {
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.5);
+  line-height: 1;
+  white-space: nowrap;
+  transition: color 0.15s ease;
 }
 
-.bottom-panel-mini:hover {
-  background: var(--space-active-bg, #40444b);
-  color: var(--space-text-primary, #dcddde);
-  border-color: var(--space-window-active-border, #5865f2);
+.bottom-panel-btn:hover .bottom-panel-btn-label {
+  color: rgba(255, 255, 255, 0.7);
 }
 
-.bottom-panel-mini-icon {
-  font-size: 14px;
+/* ---- Dot indicator (window is open) ---- */
+.bottom-panel-btn-dot {
+  display: block;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: transparent;
+  margin-top: 3px;
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.bottom-panel-btn.window-open .bottom-panel-btn-dot {
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.bottom-panel-btn.active-window .bottom-panel-btn-dot {
+  background: #5865f2;
+  box-shadow: 0 0 6px rgba(88, 101, 242, 0.6);
 }
 
 /* ---- Floating Windows ---- */
@@ -181,13 +146,13 @@
   z-index: 100;
   background: var(--space-window-bg, #1e1e24);
   border: 1px solid var(--space-window-border, #2c2c33);
-  border-radius: 12px 12px 8px 8px;
+  border-radius: 12px;
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
   display: flex;
   flex-direction: column;
   overflow: hidden;
   opacity: 1;
-  transition: opacity 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease, transform 0.2s ease;
+  transition: opacity 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
   transform: scale(1);
 }
 
@@ -195,22 +160,7 @@
   display: none;
 }
 
-/* ---- Window Type Diversity ---- */
-.space-window[data-type="dm"] {
-  border-color: var(--space-window-border, #2c2c33);
-  border-radius: 12px 12px 8px 8px;
-}
-
-.space-window[data-type="servers"] {
-  border-color: var(--space-window-border, #2c2c33);
-  border-radius: 12px 12px 8px 8px;
-}
-
-.space-window[data-type="settings"] {
-  border-color: var(--space-window-border, #2c2c33);
-}
-
-/* ---- Active Window (Focus) ---- */
+/* ---- Active Window ---- */
 .space-window-active {
   border-color: var(--space-window-active-border, #5865f2);
   box-shadow:
@@ -219,7 +169,6 @@
   transform: scale(1);
 }
 
-/* Active glow by type */
 .space-window[data-type="dm"].space-window-active {
   box-shadow:
     0 8px 32px rgba(0, 0, 0, 0.5),
@@ -238,17 +187,13 @@
     0 0 24px rgba(240, 178, 50, 0.12);
 }
 
-/* ---- Inactive Windows (Background) ---- */
+/* ---- Background Windows (dimmed) ---- */
 .space-window-bg {
-  opacity: 0.65;
+  opacity: 0.5;
   filter: brightness(0.7);
   transform: scale(0.98);
-  transition: opacity 0.4s ease, filter 0.4s ease, transform 0.3s ease;
-}
-
-.space-window-bg:hover {
-  opacity: 0.75;
-  filter: brightness(0.8);
+  transition: opacity 0.2s ease, filter 0.2s ease, transform 0.2s ease;
+  pointer-events: auto;
 }
 
 /* ---- Title Bar ---- */
@@ -264,9 +209,9 @@
   flex-shrink: 0;
   user-select: none;
   transition: background 0.3s ease, border-color 0.3s ease;
+  border-radius: 12px 12px 0 0;
 }
 
-/* Title bar depth by window type */
 .space-window[data-type="dm"] .space-window-titlebar {
   background: linear-gradient(135deg, #1a1a28, #16161d);
 }
@@ -341,13 +286,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;
+  transition: background 0.2s ease, color 0.2s ease;
 }
 
 .space-window-btn:hover {
   background: var(--space-hover-bg, #2a2a30);
   color: var(--space-text-primary, #dcddde);
-  transform: scale(1.05);
 }
 
 /* ---- Content Area ---- */

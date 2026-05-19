@@ -77,7 +77,7 @@ class SpaceWindow {
   }
 
   _applySafePosition(x, y) {
-    const panelHeight = 60;
+    const panelHeight = 72;
     const margin = 10;
     const maxX = window.innerWidth - 800 - margin;
     const maxY = window.innerHeight - 550 - panelHeight - margin;
