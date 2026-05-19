@@ -1,4 +1,4 @@
-/* ===== Space Mode – Base Layer ===== */
+/* ===== Space Mode – Scene & Focus System ===== */
 
 /* ---- Container ---- */
 #space-mode-app {
@@ -9,6 +9,34 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
+}
+
+/* ---- Scene Overlay ---- */
+#space-mode-scene-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+#space-mode-scene-overlay.visible {
+  opacity: 1;
+}
+
+/* ---- Windows Container ---- */
+.space-mode-windows {
+  position: fixed;
+  inset: 0;
+  bottom: 56px;
+  z-index: 60;
+  pointer-events: none;
+}
+
+.space-mode-windows > * {
+  pointer-events: auto;
 }
 
 /* ---- Bottom Panel ---- */
@@ -26,12 +54,13 @@
   justify-content: space-between;
   padding: 0 12px;
   user-select: none;
+  box-shadow: 0 -2px 16px rgba(0, 0, 0, 0.3);
 }
 
 .bottom-panel-left {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
 }
 
 .bottom-panel-right {
@@ -46,7 +75,9 @@
   gap: 2px;
 }
 
+/* ---- Dock Button (Live State Reflection) ---- */
 .bottom-panel-btn {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -58,7 +89,7 @@
   cursor: pointer;
   font-size: 14px;
   font-family: inherit;
-  transition: background 0.15s, color 0.15s;
+  transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
   white-space: nowrap;
 }
 
@@ -67,9 +98,44 @@
   color: var(--space-text-primary, #dcddde);
 }
 
-.bottom-panel-btn.active {
-  background: var(--space-active-bg, #40444b);
+/* Window is open (not minimized) */
+.bottom-panel-btn.has-window {
+  background: var(--space-hover-bg, #2a2a30);
   color: var(--space-text-primary, #dcddde);
+}
+
+/* Window is the active (focused) window */
+.bottom-panel-btn.has-window.active-window {
+  background: var(--space-active-bg, #40444b);
+  color: #fff;
+  box-shadow: inset 0 0 0 1px var(--space-window-active-border, #5865f2);
+}
+
+/* Window is minimized */
+.bottom-panel-btn.has-window.minimized-window {
+  opacity: 0.5;
+  color: var(--space-text-secondary, #8e9297);
+}
+
+.bottom-panel-btn.has-window.minimized-window:hover {
+  opacity: 0.8;
+}
+
+/* Active state dot indicator */
+.bottom-panel-btn-indicator {
+  position: absolute;
+  bottom: 2px;
+  right: 2px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: transparent;
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.bottom-panel-btn.active-window .bottom-panel-btn-indicator {
+  background: #5865f2;
+  box-shadow: 0 0 6px rgba(88, 101, 242, 0.6);
 }
 
 .bottom-panel-btn-icon {
@@ -96,12 +162,13 @@
   cursor: pointer;
   font-size: 12px;
   font-family: inherit;
-  transition: background 0.15s;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .bottom-panel-mini:hover {
   background: var(--space-active-bg, #40444b);
   color: var(--space-text-primary, #dcddde);
+  border-color: var(--space-window-active-border, #5865f2);
 }
 
 .bottom-panel-mini-icon {
@@ -115,21 +182,73 @@
   background: var(--space-window-bg, #1e1e24);
   border: 1px solid var(--space-window-border, #2c2c33);
   border-radius: 12px 12px 8px 8px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  transition: box-shadow 0.2s, opacity 0.2s;
+  opacity: 1;
+  transition: opacity 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease, transform 0.2s ease;
+  transform: scale(1);
 }
 
 .space-window.space-window-minimized {
   display: none;
 }
 
+/* ---- Window Type Diversity ---- */
+.space-window[data-type="dm"] {
+  border-color: var(--space-window-border, #2c2c33);
+  border-radius: 12px 12px 8px 8px;
+}
+
+.space-window[data-type="servers"] {
+  border-color: var(--space-window-border, #2c2c33);
+  border-radius: 12px 12px 8px 8px;
+}
+
+.space-window[data-type="settings"] {
+  border-color: var(--space-window-border, #2c2c33);
+}
+
+/* ---- Active Window (Focus) ---- */
 .space-window-active {
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
   border-color: var(--space-window-active-border, #5865f2);
-  z-index: 100;
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.5),
+    0 0 24px rgba(88, 101, 242, 0.15);
+  transform: scale(1);
+}
+
+/* Active glow by type */
+.space-window[data-type="dm"].space-window-active {
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.5),
+    0 0 28px rgba(88, 101, 242, 0.18);
+}
+
+.space-window[data-type="servers"].space-window-active {
+  box-shadow:
+    0 8px 36px rgba(0, 0, 0, 0.5),
+    0 0 28px rgba(67, 181, 129, 0.15);
+}
+
+.space-window[data-type="settings"].space-window-active {
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.5),
+    0 0 24px rgba(240, 178, 50, 0.12);
+}
+
+/* ---- Inactive Windows (Background) ---- */
+.space-window-bg {
+  opacity: 0.65;
+  filter: brightness(0.7);
+  transform: scale(0.98);
+  transition: opacity 0.4s ease, filter 0.4s ease, transform 0.3s ease;
+}
+
+.space-window-bg:hover {
+  opacity: 0.75;
+  filter: brightness(0.8);
 }
 
 /* ---- Title Bar ---- */
@@ -137,23 +256,50 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 10px;
-  height: 38px;
+  padding: 0 12px;
+  height: 40px;
   background: var(--space-titlebar-bg, #16161d);
   border-bottom: 1px solid var(--space-window-border, #2c2c33);
   cursor: grab;
   flex-shrink: 0;
   user-select: none;
+  transition: background 0.3s ease, border-color 0.3s ease;
+}
+
+/* Title bar depth by window type */
+.space-window[data-type="dm"] .space-window-titlebar {
+  background: linear-gradient(135deg, #1a1a28, #16161d);
+}
+
+.space-window[data-type="servers"] .space-window-titlebar {
+  background: linear-gradient(135deg, #1a2820, #16161d);
+}
+
+.space-window[data-type="settings"] .space-window-titlebar {
+  background: linear-gradient(135deg, #282418, #16161d);
 }
 
 .space-window-active .space-window-titlebar {
-  background: var(--space-titlebar-active-bg, #1a1a24);
+  background: var(--space-titlebar-active-bg, #1e1e2e);
+  border-bottom-color: var(--space-window-active-border, #5865f2);
+}
+
+.space-window[data-type="dm"].space-window-active .space-window-titlebar {
+  border-bottom-color: #5865f2;
+}
+
+.space-window[data-type="servers"].space-window-active .space-window-titlebar {
+  border-bottom-color: #43b581;
+}
+
+.space-window[data-type="settings"].space-window-active .space-window-titlebar {
+  border-bottom-color: #f0b232;
 }
 
 .space-window-titlebar-left {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   min-width: 0;
 }
 
@@ -165,10 +311,15 @@
 .space-window-titlebar-text {
   color: var(--space-text-primary, #dcddde);
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  transition: color 0.3s ease;
+}
+
+.space-window-active .space-window-titlebar-text {
+  color: #fff;
 }
 
 .space-window-titlebar-right {
@@ -190,12 +341,13 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background 0.15s, color 0.15s;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;
 }
 
 .space-window-btn:hover {
   background: var(--space-hover-bg, #2a2a30);
   color: var(--space-text-primary, #dcddde);
+  transform: scale(1.05);
 }
 
 /* ---- Content Area ---- */

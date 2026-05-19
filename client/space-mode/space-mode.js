@@ -25,14 +25,21 @@
 
     _appContainer = createContainer();
 
-    _wm = new WindowManager();
-    _panel = new BottomPanel(_wm);
+    // Scene overlay – dims background when windows are focused
+    const overlay = document.createElement('div');
+    overlay.id = 'space-mode-scene-overlay';
+    _appContainer.appendChild(overlay);
 
+    // Windows container
     const windowsContainer = document.createElement('div');
     windowsContainer.className = 'space-mode-windows';
     _appContainer.appendChild(windowsContainer);
 
+    _wm = new WindowManager();
     _wm.init(windowsContainer);
+    _wm.setSceneOverlay(overlay);
+
+    _panel = new BottomPanel(_wm);
     _panel.init(_appContainer);
 
     _wm.onStateChange((state) => {
@@ -67,7 +74,6 @@
     }
   };
 
-  // Auto-enable if setting is stored
   if (localStorage.getItem('space-mode') === 'true') {
     enable();
   }

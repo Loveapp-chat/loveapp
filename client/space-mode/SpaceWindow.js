@@ -19,6 +19,7 @@ class SpaceWindow {
     this.el = document.createElement('div');
     this.el.className = 'space-window';
     this.el.dataset.windowId = this.id;
+    this.el.dataset.type = this.type;
 
     this.el.style.width = '800px';
     this.el.style.height = '550px';
@@ -44,6 +45,7 @@ class SpaceWindow {
 
     this._bindDrag();
     this._bindMinimize();
+    this._bindFocusOnClick();
   }
 
   _bindDrag() {
@@ -90,8 +92,16 @@ class SpaceWindow {
     });
   }
 
+  _bindFocusOnClick() {
+    this.el.addEventListener('mousedown', (e) => {
+      if (e.target.closest('.space-window-btn') || e.target.closest('.space-window-titlebar')) return;
+      if (this._onFocusRequest) this._onFocusRequest();
+    });
+  }
+
   focus() {
     this.el.classList.add('space-window-active');
+    this.el.classList.remove('space-window-bg');
   }
 
   blur() {
@@ -101,6 +111,7 @@ class SpaceWindow {
   minimize() {
     this.isMinimized = true;
     this.el.classList.add('space-window-minimized');
+    this.el.classList.remove('space-window-bg');
   }
 
   restore() {

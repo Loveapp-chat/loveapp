@@ -6,10 +6,15 @@ class WindowManager {
     this._container = null;
     this._maxWindows = 5;
     this._onStateChange = null;
+    this._sceneOverlay = null;
   }
 
   init(containerEl) {
     this._container = containerEl;
+  }
+
+  setSceneOverlay(el) {
+    this._sceneOverlay = el;
   }
 
   onStateChange(cb) {
@@ -61,9 +66,19 @@ class WindowManager {
     const win = this._windows[id];
     if (!win) return;
 
-    Object.values(this._windows).forEach(w => w.blur());
+    // Show scene overlay if at least one window is open
+    if (this._sceneOverlay) this._sceneOverlay.classList.add('visible');
 
-    win.focus();
+    // Dim all windows, then highlight the active one
+    Object.values(this._windows).forEach(w => {
+      if (w.id === id) {
+        w.focus();
+      } else {
+        w.blur();
+        w.el.classList.add('space-window-bg');
+      }
+    });
+
     this._activeId = id;
 
     this._focusHistory = this._focusHistory.filter(fid => fid !== id);
@@ -82,6 +97,15 @@ class WindowManager {
       this._activeId = null;
       this._focusLRFNonMinimized();
     }
+
+    // Hide overlay if no windows are open
+    if (this._sceneOverlay) {
+      const openCount = Object.values(this._windows).filter(w => !w.isMinimized).length;
+      if (openCount === 0) {
+        this._sceneOverlay.classList.remove('visible');
+      }
+    }
+
     this._notify();
   }
 
@@ -105,11 +129,29 @@ class WindowManager {
       this._activeId = null;
       this._focusLRFNonMinimized();
     }
+
+    if (this._sceneOverlay) {
+      const openCount = Object.values(this._windows).filter(w => !w.isMinimized).length;
+      if (openCount === 0) {
+        this._sceneOverlay.classList.remove('visible');
+      }
+    }
+
     this._notify();
   }
 
   getWindows() {
     return Object.values(this._windows);
+  }
+
+  getAllWindowInfo() {
+    return Object.values(this._windows).map(w => ({
+      id: w.id,
+      type: w.type,
+      title: w.title,
+      isMinimized: w.isMinimized,
+      isActive: w.id === this._activeId
+    }));
   }
 
   getActiveId() {
@@ -139,12 +181,7 @@ class WindowManager {
   _notify() {
     if (this._onStateChange) {
       this._onStateChange({
-        windows: this.getWindows().map(w => ({
-          id: w.id,
-          type: w.type,
-          title: w.title,
-          isMinimized: w.isMinimized
-        })),
+        windows: this.getAllWindowInfo(),
         activeId: this._activeId
       });
     }

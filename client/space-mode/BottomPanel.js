@@ -37,7 +37,11 @@ class BottomPanel {
       const btn = document.createElement('button');
       btn.className = 'bottom-panel-btn';
       btn.dataset.type = section.type;
-      btn.innerHTML = `<span class="bottom-panel-btn-icon">${section.icon}</span><span class="bottom-panel-btn-label">${section.label}</span>`;
+      btn.innerHTML = `
+        <span class="bottom-panel-btn-icon">${section.icon}</span>
+        <span class="bottom-panel-btn-label">${section.label}</span>
+        <span class="bottom-panel-btn-indicator"></span>
+      `;
       btn.addEventListener('click', () => this._onSectionClick(section.type));
       container.appendChild(btn);
     });
@@ -59,24 +63,30 @@ class BottomPanel {
 
   updateState(state) {
     if (!this._el) return;
-    this._updateActiveButton(state.activeId);
+    this._updateDock(state);
     this._updateMiniWindows(state.windows);
   }
 
-  _updateActiveButton(activeId) {
-    this._el.querySelectorAll('.bottom-panel-btn').forEach(btn => {
-      btn.classList.toggle('active', false);
+  _updateDock(state) {
+    this._sections.forEach(section => {
+      if (section.type === 'home') return;
+      const btn = this._el.querySelector(`.bottom-panel-btn[data-type="${section.type}"]`);
+      if (!btn) return;
+
+      const win = state.windows.find(w => w.type === section.type);
+
+      btn.classList.remove('has-window', 'active-window', 'minimized-window');
+
+      if (win) {
+        btn.classList.add('has-window');
+
+        if (win.isActive) {
+          btn.classList.add('active-window');
+        } else if (win.isMinimized) {
+          btn.classList.add('minimized-window');
+        }
+      }
     });
-    if (!activeId) return;
-
-    const windows = this._wm.getWindows();
-    const win = windows.find(w => w.id === activeId);
-    if (!win) return;
-
-    if (win.type === 'home') return;
-
-    const btn = this._el.querySelector(`.bottom-panel-btn[data-type="${win.type}"]`);
-    if (btn && !win.isMinimized) btn.classList.add('active');
   }
 
   _updateMiniWindows(windows) {
