@@ -1,0 +1,232 @@
+/* ===== Space Mode – Base Layer ===== */
+
+/* ---- Container ---- */
+#space-mode-app {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: var(--space-bg, #0f0f11);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ---- Bottom Panel ---- */
+.bottom-panel {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 56px;
+  z-index: 10001;
+  background: var(--space-panel-bg, #1a1a1e);
+  border-top: 1px solid var(--space-panel-border, #2a2a30);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  user-select: none;
+}
+
+.bottom-panel-left {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.bottom-panel-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bottom-panel-sections {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.bottom-panel-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--space-text-secondary, #8e9297);
+  cursor: pointer;
+  font-size: 14px;
+  font-family: inherit;
+  transition: background 0.15s, color 0.15s;
+  white-space: nowrap;
+}
+
+.bottom-panel-btn:hover {
+  background: var(--space-hover-bg, #2a2a30);
+  color: var(--space-text-primary, #dcddde);
+}
+
+.bottom-panel-btn.active {
+  background: var(--space-active-bg, #40444b);
+  color: var(--space-text-primary, #dcddde);
+}
+
+.bottom-panel-btn-icon {
+  font-size: 18px;
+  line-height: 1;
+}
+
+/* ---- Minimized Windows on Panel ---- */
+.bottom-panel-mini-windows {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.bottom-panel-mini {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--space-panel-border, #2a2a30);
+  border-radius: 6px;
+  background: var(--space-hover-bg, #23232a);
+  color: var(--space-text-secondary, #8e9297);
+  cursor: pointer;
+  font-size: 12px;
+  font-family: inherit;
+  transition: background 0.15s;
+}
+
+.bottom-panel-mini:hover {
+  background: var(--space-active-bg, #40444b);
+  color: var(--space-text-primary, #dcddde);
+}
+
+.bottom-panel-mini-icon {
+  font-size: 14px;
+}
+
+/* ---- Floating Windows ---- */
+.space-window {
+  position: fixed;
+  z-index: 100;
+  background: var(--space-window-bg, #1e1e24);
+  border: 1px solid var(--space-window-border, #2c2c33);
+  border-radius: 12px 12px 8px 8px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: box-shadow 0.2s, opacity 0.2s;
+}
+
+.space-window.space-window-minimized {
+  display: none;
+}
+
+.space-window-active {
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+  border-color: var(--space-window-active-border, #5865f2);
+  z-index: 100;
+}
+
+/* ---- Title Bar ---- */
+.space-window-titlebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px;
+  height: 38px;
+  background: var(--space-titlebar-bg, #16161d);
+  border-bottom: 1px solid var(--space-window-border, #2c2c33);
+  cursor: grab;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.space-window-active .space-window-titlebar {
+  background: var(--space-titlebar-active-bg, #1a1a24);
+}
+
+.space-window-titlebar-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.space-window-titlebar-icon {
+  font-size: 16px;
+  line-height: 1;
+}
+
+.space-window-titlebar-text {
+  color: var(--space-text-primary, #dcddde);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.space-window-titlebar-right {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.space-window-btn {
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--space-text-secondary, #8e9297);
+  cursor: pointer;
+  font-size: 14px;
+  font-family: monospace;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, color 0.15s;
+}
+
+.space-window-btn:hover {
+  background: var(--space-hover-bg, #2a2a30);
+  color: var(--space-text-primary, #dcddde);
+}
+
+/* ---- Content Area ---- */
+.space-window-content {
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* ---- Beta Badge ---- */
+.space-mode-beta-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: #f0b232;
+  color: #000;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-left: 8px;
+}
+
+/* ---- Setting Toggle ---- */
+#settings-space-mode-toggle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+}

@@ -4121,5 +4121,14 @@ body.space-theme .role-actions {
   white-space: nowrap;
 }
 
-
+/* ===== Space Mode Override ===== */
+body.space-mode #app > .app-layout,
+body.space-mode #loading-screen,
+body.space-mode #login-screen,
+body.space-mode #register-screen,
+body.space-mode #otp-screen,
+body.space-mode #forgot-password-screen,
+body.space-mode #reset-password-screen {
+  display: none !important;
+}
 

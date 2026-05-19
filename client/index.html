@@ -1394,6 +1394,19 @@
             <span class="toggle-slider"></span>
           </label>
         </div>
+        <div class="settings-toggle-row" id="settings-space-mode-toggle">
+          <div>
+            <div class="settings-toggle-title">
+              Space Mode
+              <span class="space-mode-beta-badge">Beta</span>
+            </div>
+            <div class="settings-toggle-desc">Экспериментальный режим с плавающими окнами</div>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="space-mode">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
       </div>
 
       <!-- Notifications Tab -->
@@ -1851,6 +1864,13 @@
 <script src="js/starfield.js"></script>
 <script src="js/xss-tests.js"></script>
 <script src="js/app.js"></script>
+
+<!-- Space Mode (experimental UI layer) -->
+<link rel="stylesheet" href="space-mode/space-mode.css">
+<script src="space-mode/SpaceWindow.js"></script>
+<script src="space-mode/WindowManager.js"></script>
+<script src="space-mode/BottomPanel.js"></script>
+<script src="space-mode/space-mode.js"></script>
 
 <script>
 // ===== UTILITY FUNCTIONS =====

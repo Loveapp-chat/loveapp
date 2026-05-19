@@ -43,6 +43,7 @@ class SettingsManager {
       'show-avatars': true,
       'link-preview': true,
       'hd-emoji': true,
+      'space-mode': false,
       
       // Язык и регион
       'app-language': 'ru',
@@ -124,6 +125,12 @@ class SettingsManager {
         break;
       case 'show-avatars':
         this.applyShowAvatars(value);
+        break;
+      case 'space-mode':
+        if (window.spaceMode) {
+          if (value) window.spaceMode.enable();
+          else window.spaceMode.disable();
+        }
         break;
         
       // Голос
@@ -236,7 +243,7 @@ function initializeSettingsUI() {
     'privacy-friend-requests', 'privacy-server-invites', 'privacy-online-status',
     'privacy-activity', 'privacy-dm-from-servers', 'privacy-typing-indicator',
     'compact-mode', 'animations', 'show-avatars', 'link-preview', 'hd-emoji',
-    'use-system-language'
+    'use-system-language', 'space-mode'
   ];
   
   checkboxes.forEach(id => {
